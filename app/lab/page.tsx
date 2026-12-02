@@ -1,5 +1,5 @@
 export default function Challenges(){
     return(
-        <div>Challenges Page</div>
+        <div>Lab Page</div>
     );
 }
