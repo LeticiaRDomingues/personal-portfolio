@@ -37,6 +37,7 @@ export const projects: Project[] = [
             "OpenAI"
         ],
 
+        image: "/projects/smartdocs.png",
         github: "https://github.com/LeticiaRDomingues/smart-docs-ai",
         demo: "https://smart-docs-ai-kappa.vercel.app/",
 
@@ -77,6 +78,8 @@ export const projects: Project[] = [
             "JavaScript",
             "CSS"
         ],
+
+        image: "/projects/autoflash.png",
 
         role: "Frontend Developer",
         status: "Completed",
