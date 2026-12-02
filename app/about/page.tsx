@@ -13,11 +13,19 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
     return (
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-16">
+        <div className="mx-auto w-full max-w-[1440px] px-4 pb-12 pt-32 sm:px-6 lg:px-12">
 
-            <AboutHero />
-            <AboutFounder />
+            {/* Introduction */}
+            <section className="pb-16">
+
+                <AboutHero />
+
+                <AboutFounder />
+
+            </section>
+
             <AboutFocus />
+
             <AboutCTA />
 
         </div>

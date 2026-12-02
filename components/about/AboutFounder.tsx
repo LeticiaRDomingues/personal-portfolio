@@ -3,16 +3,17 @@ import { FaGithub, FaLinkedin } from "react-icons/fa";
 
 export default function AboutFounder() {
     return (
-        <section className="grid items-center gap-10 border-t border-zinc-800 py-16 md:grid-cols-[1fr_2fr] lg:gap-16">
+        <section className="grid items-center gap-8 border-t border-zinc-800 py-16 md:grid-cols-[minmax(0,448px)_minmax(0,1fr)] lg:gap-12">
 
             {/* Founder portrait */}
-            <div className="relative aspect-[3/4] w-full max-w-xs overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
+            <div className="relative aspect-square w-full max-w-md overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
                 <Image
                     src="/about/founder.jpg"
                     alt="Founder of LetzLab404"
                     fill
-                    sizes="(max-width: 768px) 100vw, 320px"
-                    className="object-cover"
+                    loading="eager"
+                    sizes="(max-width: 768px) 100vw, 448px"
+                    className="object-cover object-center"
                 />
             </div>
 
@@ -28,11 +29,11 @@ export default function AboutFounder() {
                 </h2>
 
                 <h3 className="text-xl text-zinc-200">
-                    Hi, I'm Letícia.
+                    Hi, I&apos;m Letícia.
                 </h3>
 
                 <p className="leading-relaxed text-zinc-400">
-                    I'm a software developer with a background
+                    I&apos;m a software developer with a background
                     in Systems Analysis and Development,
                     driven by research, creativity and a passion
                     for understanding how things work.
@@ -55,6 +56,7 @@ export default function AboutFounder() {
                         <FaGithub size={18} />
                         GitHub ↗
                     </a>
+
                     <a
                         href="https://www.linkedin.com/in/leticiardomingues/"
                         target="_blank"
