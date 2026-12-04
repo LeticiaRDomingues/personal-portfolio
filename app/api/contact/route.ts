@@ -241,6 +241,13 @@ export async function POST(request: Request) {
 
             verification = await verificationResponse.json();
 
+            console.log("Turnstile verification:", {
+    success: verification.success,
+    hostname: verification.hostname,
+    action: verification.action,
+    errors: verification["error-codes"]
+});
+
         } catch {
             console.error("Turnstile verification request failed.");
 
