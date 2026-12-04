@@ -1,8 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
+
+import {
+    Turnstile,
+    type TurnstileInstance
+} from "@marsidev/react-turnstile";
+
 import {
     LuSend,
     LuLoaderCircle,
@@ -28,10 +34,22 @@ export default function ContactForm() {
     const [status, setStatus] = useState<FormStatus>("idle");
     const [errorMessage, setErrorMessage] = useState("");
 
+    // Turnstile
+    const [turnstileToken, setTurnstileToken] = useState("");
+    const turnstileRef = useRef<TurnstileInstance>(null);
+
+    const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
         if (status === "loading") return;
+
+        if (!turnstileToken) {
+            setStatus("error");
+            setErrorMessage("Please complete the security verification.");
+            return;
+        }
 
         const form = event.currentTarget;
         const formData = new FormData(form);
@@ -51,15 +69,22 @@ export default function ContactForm() {
                     subject: formData.get("subject"),
                     message: formData.get("message"),
                     privacy: formData.get("privacy") === "on",
-                    website: formData.get("website")
+                    website: formData.get("website"),
+                    turnstileToken
                 })
             });
 
-            const result = await response.json();
-
-            if (!response.ok || result.success !== true) {
+            if (response.status === 429) {
                 throw new Error(
-                    result.error || "Unable to send your message."
+                    "Too many requests. Please try again later."
+                );
+            }
+
+            const result = await response.json().catch(() => null);
+
+            if (!response.ok || result?.success !== true) {
+                throw new Error(
+                    result?.error || "Unable to send your message."
                 );
             }
 
@@ -74,6 +99,11 @@ export default function ContactForm() {
                     ? error.message
                     : "Something went wrong. Please try again."
             );
+
+        } finally {
+            // Request a fresh security token
+            setTurnstileToken("");
+            turnstileRef.current?.reset();
         }
     }
 
@@ -244,10 +274,46 @@ export default function ContactForm() {
 
                     </div>
 
+                    {/* Cloudflare Turnstile */}
+                    <div className="flex flex-col gap-2">
+
+                        <p className="text-xs font-medium text-zinc-400">
+                            Security verification
+                        </p>
+
+                        {siteKey ? (
+                            <Turnstile
+                                ref={turnstileRef}
+                                siteKey={siteKey}
+                                options={{
+                                    theme: "dark",
+                                    size: "flexible",
+                                    action: "contact_form",
+                                    refreshExpired: "auto"
+                                }}
+                                onSuccess={setTurnstileToken}
+                                onExpire={() => {
+                                    setTurnstileToken("");
+                                }}
+                                onError={() => {
+                                    setTurnstileToken("");
+                                }}
+                            />
+                        ) : (
+                            <p className="text-xs text-red-400">
+                                Security verification is temporarily unavailable.
+                            </p>
+                        )}
+
+                    </div>
+
                     {/* Submit button */}
                     <button
                         type="submit"
-                        disabled={status === "loading"}
+                        disabled={
+                            status === "loading" ||
+                            !turnstileToken
+                        }
                         className="flex items-center justify-center gap-3 rounded-xl bg-cyan-600 px-6 py-3 font-medium text-white transition-colors hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-60"
                     >
 
